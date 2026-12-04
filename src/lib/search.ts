@@ -79,7 +79,7 @@ export function indexPost<T extends Post>(post: T): IndexedPost<T> {
   if (cached) return cached as IndexedPost<T>
 
   const searchableContent = getSearchableContent(post)
-  const words = searchableContent.split(/\s+/).filter(Boolean)
+  const words = searchableContent.match(/[\p{L}\p{N}]+/gu) ?? []
   const tokens = new Set(words)
   const d = new Date(post?.date || 0)
   const dateTime = isNaN(d.getTime()) ? 0 : d.getTime()
@@ -116,12 +116,12 @@ export function searchPosts<T extends Post>(posts: T[], query?: string): T[] {
     })
   }
 
-  const queryTokens = trimmed.split(/\s+/).filter(Boolean)
+  const queryTokens = trimmed.match(/[\p{L}\p{N}]+/gu) ?? [trimmed]
   const indexedList = indexPosts(posts)
   const matched: { post: T; score: number; dateTime: number }[] = []
 
   for (const item of indexedList) {
-    const { post, searchableContent, dateTime, lowerTitle, lowerExcerpt, lowerSlug, lowerTags } = item
+    const { post, tokens, dateTime, lowerTitle, lowerExcerpt, lowerSlug, lowerTags } = item
 
     let allTokensMatch = true
     let score = 0
@@ -133,7 +133,14 @@ export function searchPosts<T extends Post>(posts: T[], query?: string): T[] {
     }
 
     for (const token of queryTokens) {
-      if (!searchableContent.includes(token)) {
+      let found = false
+      for (const word of tokens) {
+        if (word.startsWith(token)) {
+          found = true
+          break
+        }
+      }
+      if (!found) {
         allTokensMatch = false
         break
       }

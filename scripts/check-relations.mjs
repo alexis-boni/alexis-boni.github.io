@@ -85,6 +85,14 @@ const bodyPost = post('c', '2026-03-01');
 bodyPost.body = 'A rare terminal phrase lives only in the body.';
 assert.equal(searchPosts([bodyPost], 'terminal').length, 1);
 
+// words match by prefix, not by any substring inside another word
+const falsePositive = post('d', '2026-03-02');
+falsePositive.body = 'rel="noopener noreferrer"';
+assert.equal(searchPosts([falsePositive], 'pene').length, 0, 'pene must not match noopener');
+const prefixPost = post('e', '2026-03-03');
+prefixPost.body = 'Designing maintainable systems';
+assert.equal(searchPosts([prefixPost], 'maintain').length, 1, 'prefix searches still work');
+
 // code tabs: two widgets with the same group name need separate radio groups
 const frame = () => ({ type: 'element', tagName: 'div', properties: { className: ['expressive-code'] }, children: [] });
 const marker = () => ({
