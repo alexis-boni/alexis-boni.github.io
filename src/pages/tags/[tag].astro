@@ -5,6 +5,7 @@ import { getAllTags, slugifyTag } from "../../lib/tags";
 import { ChevronRight } from "@lucide/astro";
 import PostRow from "../../components/archives/PostRow.astro";
 import type { Post } from "../../lib/search";
+import { withBase } from "../../lib/paths";
 
 export async function getStaticPaths() {
   const posts = await getArchivePosts();
@@ -38,11 +39,11 @@ const { tag, posts } = Astro.props;
       <nav aria-label="Breadcrumb" class="mb-6">
         <ol class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <li class="flex items-center gap-1.5">
-            <a href="/" class="transition-colors hover:text-foreground">Home</a>
+            <a href={withBase('/')} class="transition-colors hover:text-foreground">Home</a>
           </li>
           <li class="flex items-center gap-1.5">
             <ChevronRight size={12} class="opacity-60" />
-            <a href="/synapsis#tags" class="transition-colors hover:text-foreground">Tags</a>
+            <a href={withBase('/synapsis#tags')} class="transition-colors hover:text-foreground">Tags</a>
           </li>
           <li class="flex items-center gap-1.5">
             <ChevronRight size={12} class="opacity-60" />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ForceGraph2D, { type ForceGraphMethods, type NodeObject } from 'react-force-graph-2d';
 import type { Graph, GraphLink, GraphNode } from '../../lib/relations';
+import { withBase } from '../../lib/paths';
 
 interface KnowledgeGraphProps {
   graph: Graph;
@@ -255,7 +256,7 @@ export default function KnowledgeGraph({ graph, years }: KnowledgeGraphProps) {
             nodeColor={nodeColor}
             onNodeHover={(node) => setHovered(node ? node.id : null)}
             onNodeClick={(node) => {
-              window.location.href = `/archives/${encodeURIComponent(node.id)}`;
+              window.location.href = withBase(`/archives/${encodeURIComponent(node.id)}`);
             }}
             linkColor={linkColor}
             linkWidth={(link) => (link.kind === 'affinity' ? 0.5 + link.weight * 0.35 : 1)}

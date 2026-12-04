@@ -2,23 +2,24 @@
 import "../styles/global.css";
 import Navigation from '../components/Navigation.astro';
 import { info } from '../lib/info.ts';
+import { absoluteUrl, pageUrl, withBase } from '../lib/paths.ts';
 
 interface BaseProps { title?: string; description?: string; ogImage?: string; type?: 'website' | 'article' }
 const { title = info.site.title, description = info.site.description, ogImage, type = 'website' } = Astro.props as BaseProps;
 const siteName = info.site.name;
-const siteUrl = info.site.url.replace(/\/+$/, '');
-const canonical = new URL(Astro.url.pathname, `${siteUrl}/`).href;
+const siteUrl = absoluteUrl('/').replace(/\/+$/, '');
+const canonical = pageUrl(Astro.url.pathname);
 const siteLocale = info.site.locale ?? 'en_US';
-const ogImageUrl = new URL(ogImage || info.site.ogImage || '/og.png', `${siteUrl}/`).href;
+const ogImageUrl = absoluteUrl(ogImage || info.site.ogImage || '/og.png');
 ---
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <meta name="description" content={description}/>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-    <link rel="mask-icon" href="/favicon.svg" color="#222222"/>
-    <link rel="alternate" type="application/rss+xml" title={siteName} href={`${siteUrl}/rss.xml`}/>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')}/>
+    <link rel="mask-icon" href={withBase('/favicon.svg')} color="#222222"/>
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={absoluteUrl('/rss.xml')}/>
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131316"/>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfd"/>
     <meta name="msapplication-TileColor" content="#131316"/>
@@ -80,8 +81,8 @@ const ogImageUrl = new URL(ogImage || info.site.ogImage || '/og.png', `${siteUrl
     <span class="inline-flex items-center gap-2">
       <span class="status-dot" aria-hidden="true"></span>
       <span>[eof]</span>
-      <a href="/rss.xml" class="transition-colors hover:text-accent">[rss]</a>
-      <a href="/sitemap.xml" class="transition-colors hover:text-accent">[sitemap]</a>
+      <a href={withBase('/rss.xml')} class="transition-colors hover:text-accent">[rss]</a>
+      <a href={withBase('/sitemap.xml')} class="transition-colors hover:text-accent">[sitemap]</a>
     </span>
     <span>© {new Date().getFullYear()} {siteName}</span>
   </div>

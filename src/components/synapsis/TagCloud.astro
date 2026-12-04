@@ -1,5 +1,6 @@
 ---
 import type { TagInfo } from '../../lib/tags';
+import { withBase } from '../../lib/paths';
 
 interface Props {
   tags: TagInfo[];
@@ -26,7 +27,7 @@ const fontSize = (count: number) => `${(0.95 + 0.75 * Math.sqrt(count / maxCount
     {tags.map((tag) => (
       <li data-tag={`${tag.name} ${tag.slug}`.toLowerCase()}>
         <a
-          href={`/tags/${tag.slug}`}
+          href={withBase(`/tags/${tag.slug}`)}
           style={`font-size:${fontSize(tag.count)}`}
           class="inline-flex items-baseline gap-0.5 font-mono leading-none text-muted-foreground transition-colors hover:text-accent"
         >

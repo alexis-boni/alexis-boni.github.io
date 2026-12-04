@@ -8,7 +8,7 @@ import { slugifyTag } from '../../lib/tags';
 import { formatArchivePost, getArchiveEntries } from '../../lib/archive_data';
 import { buildGraph } from '../../lib/relations';
 import { formatLongDate } from '../../lib/format';
-import { info } from '../../lib/info';
+import { pageUrl as toPageUrl, withBase } from '../../lib/paths';
 import '../../styles/archives.css';
 import 'katex/dist/katex.min.css';
 
@@ -63,8 +63,7 @@ const tocItems = safeHeadings
 const tagList: string[] = Array.isArray(tags) ? tags : [];
 const displayTag = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
-const siteBase = info.site.url.replace(/\/+$/, '');
-const pageUrl = new URL(Astro.url.pathname, `${siteBase}/`).href;
+const pageUrl = toPageUrl(Astro.url.pathname);
 ---
 
 <Base title={title} description={description} ogImage={ogImage} type="article">
@@ -75,11 +74,11 @@ const pageUrl = new URL(Astro.url.pathname, `${siteBase}/`).href;
           <nav aria-label="Breadcrumb" class="mb-6 print:hidden">
             <ol class="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
               <li class="flex items-center gap-1">
-                <a href="/" class="transition-colors hover:text-foreground">Home</a>
+                <a href={withBase('/')} class="transition-colors hover:text-foreground">Home</a>
               </li>
               <li class="flex items-center gap-1">
                 <ChevronRight size={12} class="opacity-60" aria-hidden="true" />
-                <a href="/archives" class="transition-colors hover:text-foreground">Archive</a>
+                <a href={withBase('/archives')} class="transition-colors hover:text-foreground">Archive</a>
               </li>
               <li class="flex items-center gap-1">
                 <ChevronRight size={12} class="opacity-60" aria-hidden="true" />
@@ -107,7 +106,7 @@ const pageUrl = new URL(Astro.url.pathname, `${siteBase}/`).href;
               <div class="mt-4 flex flex-wrap gap-1.5">
                 {tagList.map((tag) => (
                   <a
-                    href={`/tags/${slugifyTag(tag)}`}
+                    href={withBase(`/tags/${slugifyTag(tag)}`)}
                     class="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent"
                   >
                     <span class="text-accent/70">#</span>{displayTag(tag)}
@@ -132,7 +131,7 @@ const pageUrl = new URL(Astro.url.pathname, `${siteBase}/`).href;
                       {cites.map((ref) => (
                         <li>
                           <a
-                            href={`/archives/${ref.slug}`}
+                            href={withBase(`/archives/${ref.slug}`)}
                             class="text-sm text-muted-foreground transition-colors hover:text-accent"
                           >
                             {ref.title}
@@ -149,7 +148,7 @@ const pageUrl = new URL(Astro.url.pathname, `${siteBase}/`).href;
                       {citedBy.map((ref) => (
                         <li>
                           <a
-                            href={`/archives/${ref.slug}`}
+                            href={withBase(`/archives/${ref.slug}`)}
                             class="text-sm text-muted-foreground transition-colors hover:text-accent"
                           >
                             {ref.title}

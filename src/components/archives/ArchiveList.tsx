@@ -3,6 +3,7 @@ import SearchBar from './SearchBar'
 import { getAllTags, slugifyTag } from '../../lib/tags'
 import { searchPosts, type Post } from '../../lib/search'
 import { formatDisplayDate } from '../../lib/format'
+import { withBase } from '../../lib/paths'
 
 export type ArchiveListProps = {
   posts?: Post[]
@@ -52,7 +53,7 @@ function PostItem({ post }: { post: Post }) {
           {formatDisplayDate(post.date)}
         </time>
         <h3 className="text-base font-medium text-foreground transition-colors group-hover:text-accent">
-          <a href={`/archives/${post.slug}`}>{post.title}</a>
+          <a href={withBase(`/archives/${post.slug}`)}>{post.title}</a>
         </h3>
         {typeof post.readMinutes === 'number' && (
           <span className="font-mono text-[0.6875rem] text-muted-foreground/60">
@@ -64,7 +65,7 @@ function PostItem({ post }: { post: Post }) {
             {post.tags.map((tag) => (
               <a
                 key={tag}
-                href={`/tags/${slugifyTag(tag)}`}
+                href={withBase(`/tags/${slugifyTag(tag)}`)}
                 className="font-mono text-[0.6875rem] text-muted-foreground/60 transition-colors hover:text-accent"
               >
                 #{tag}
@@ -104,7 +105,7 @@ export default function ArchiveList({ posts = [] }: ArchiveListProps) {
             {allTags.map((tag) => (
               <a
                 key={tag.slug}
-                href={`/tags/${tag.slug}`}
+                href={withBase(`/tags/${tag.slug}`)}
                 className="group inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-card/60 px-3 py-1 text-xs text-muted-foreground transition-all hover:border-accent/40 hover:text-accent hover:bg-card"
               >
                 <span className="text-accent/70 font-mono">#</span>

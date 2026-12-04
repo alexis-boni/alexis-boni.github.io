@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
   <title>${escapeXml(info.site.title)}</title>
-  <link>${escapeXml(site)}</link>
+  <link>${escapeXml(`${site}/`)}</link>
   <description>${escapeXml(info.site.description)}</description>
   <language>${escapeXml((info.site.locale ?? 'en_US').replace('_', '-'))}</language>
   <atom:link href="${escapeXml(`${site}/rss.xml`)}" rel="self" type="application/rss+xml"/>

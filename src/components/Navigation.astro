@@ -1,5 +1,6 @@
 ---
 import GlobalSearch from './archives/GlobalSearch.astro';
+import { stripBase, withBase } from '../lib/paths';
 
 const links = [
   { href: '/', label: 'Home' },
@@ -7,10 +8,10 @@ const links = [
   { href: '/synapsis', label: 'Synapsis' },
   { href: '/resume', label: 'Resume' },
 ];
-const pathname = Astro.url.pathname;
+const pagePath = stripBase(Astro.url.pathname);
 function isActiveHref(href: string) {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(href + '/');
+  if (href === '/') return pagePath === '/';
+  return pagePath === href || pagePath.startsWith(href + '/');
 }
 function linkClass(href: string) {
   const active = isActiveHref(href);
@@ -23,7 +24,7 @@ function linkClass(href: string) {
       {links.map((l) => {
         const active = isActiveHref(l.href);
         return (
-          <a href={l.href} class={linkClass(l.href)} aria-current={active ? 'page' : undefined}>
+          <a href={withBase(l.href)} class={linkClass(l.href)} aria-current={active ? 'page' : undefined}>
             <span aria-hidden="true" class="inline-block w-4 text-accent">{active ? '>' : ''}</span> {l.label}
           </a>
         );

@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { Download, KeyRound, Shield, Briefcase, GraduationCap } from '@lucide/astro';
 import { resume, contacts } from "../../lib/info";
+import { withBase } from "../../lib/paths";
 ---
 
 <Base title={`${resume.name} - Resume`}
@@ -21,14 +22,14 @@ import { resume, contacts } from "../../lib/info";
                     <div class="flex flex-col gap-1.5 text-sm min-w-0">
                         <div>
                             [cv: <a
-                                href={resume.downloads.cv.href}
+                                href={withBase(resume.downloads.cv.href)}
                                 download={resume.downloads.cv.filename ?? "cv.pdf"}
                                 class="text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors font-medium"
                             >{resume.downloads.cv.text}</a>]
                         </div>
                         <div>
                             [pgp: <a
-                                href={resume.downloads.pgp.href}
+                                href={withBase(resume.downloads.pgp.href)}
                                 download={resume.downloads.pgp.filename ?? "publickey.asc"}
                                 class="text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors font-medium"
                             >{resume.downloads.pgp.text}</a>]
@@ -36,7 +37,7 @@ import { resume, contacts } from "../../lib/info";
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
                         <a
-                            href={resume.downloads.cv.href}
+                            href={withBase(resume.downloads.cv.href)}
                             download={resume.downloads.cv.filename ?? "cv.pdf"}
                             class="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-border bg-foreground text-background hover:bg-foreground/90 transition-colors"
                         >
@@ -45,7 +46,7 @@ import { resume, contacts } from "../../lib/info";
                             <span aria-hidden="true" class="opacity-40">]</span>
                         </a>
                         <a
-                            href={resume.downloads.pgp.href}
+                            href={withBase(resume.downloads.pgp.href)}
                             download={resume.downloads.pgp.filename ?? "publickey.asc"}
                             class="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-border bg-card text-foreground hover:border-accent/50 hover:text-accent transition-colors"
                         >

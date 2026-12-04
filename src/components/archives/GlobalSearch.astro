@@ -67,6 +67,7 @@
 <script>
   import { searchPosts, type Post } from '../../lib/search'
   import { formatDisplayDate } from '../../lib/format'
+  import { withBase } from '../../lib/paths'
 
   const openButton = document.querySelector<HTMLButtonElement>('[data-search-open]')
   const overlay = document.querySelector<HTMLDivElement>('[data-search-overlay]')
@@ -96,7 +97,7 @@
 
     const loadIndex = () => {
       if (loading) return loading
-      loading = fetch('/search-index.json')
+      loading = fetch(withBase('/search-index.json'))
         .then((response) => {
           if (!response.ok) throw new Error(`Search index returned ${response.status}`)
           return response.json() as Promise<Post[]>
@@ -129,7 +130,7 @@
 
     const buildRow = (post: Post, index: number) => {
       const row = document.createElement('a')
-      row.href = `/archives/${post.slug}`
+      row.href = withBase(`/archives/${post.slug}`)
       row.dataset.result = 'true'
       row.dataset.index = String(index)
 
@@ -292,7 +293,7 @@
         const post = results[active]
         if (post) {
           event.preventDefault()
-          window.location.assign(`/archives/${post.slug}`)
+          window.location.assign(withBase(`/archives/${post.slug}`))
         }
       }
     })

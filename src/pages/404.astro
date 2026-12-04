@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
 ---
 <Base title="Page Not Found" description="The page you are looking for does not exist.">
   <section class="container mx-auto px-6 min-h-[100vh] flex items-center justify-center">
@@ -9,7 +10,7 @@ import Base from "../layouts/Base.astro";
         <span class="text-accent">~ $</span> cat requested-page<br/>
         <span class="text-destructive">cat: requested-page: No such file or directory</span>
       </p>
-      <a href="/" class="inline-flex items-center gap-2 rounded-md border border-border bg-primary text-primary-foreground hover:bg-primary/90 px-5 py-3 text-sm font-medium transition-colors"><span aria-hidden="true" class="opacity-70">&gt;</span> <span aria-hidden="true" class="opacity-40">[</span> Go back home <span aria-hidden="true" class="opacity-40">]</span></a>
+      <a href={withBase('/')} class="inline-flex items-center gap-2 rounded-md border border-border bg-primary text-primary-foreground hover:bg-primary/90 px-5 py-3 text-sm font-medium transition-colors"><span aria-hidden="true" class="opacity-70">&gt;</span> <span aria-hidden="true" class="opacity-40">[</span> Go back home <span aria-hidden="true" class="opacity-40">]</span></a>
     </div>
   </section>
 </Base>

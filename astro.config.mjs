@@ -11,6 +11,9 @@ import rehypeSlug from 'rehype-slug'
 import {remarkCallouts} from './src/plugins/remark-callouts.ts'
 import {remarkCodeGroups, rehypeCodeTabs} from './src/plugins/code-tabs.ts'
 import {rehypeExternalLinks} from './src/plugins/rehype-external-links.ts'
+import {rehypeBasePath} from './src/plugins/rehype-base-path.ts'
+
+const base = '/minimalistic-portfolio'
 
 const expressiveConfig = {
     themes: ['github-dark'],
@@ -67,10 +70,13 @@ const processor = unified({
         rehypeKatex,
         [rehypeExpressiveCode, expressiveConfig],
         rehypeCodeTabs,
+        [rehypeBasePath, base],
     ],
 })
 
 export default defineConfig({
+    site: 'https://imwqqz.github.io',
+    base,
     integrations: [react()],
     vite: {
         plugins: [tailwindcss()],
