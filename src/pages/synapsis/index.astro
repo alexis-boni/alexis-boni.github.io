@@ -2,8 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import KnowledgeGraph from '../../components/synapsis/KnowledgeGraph';
 import TagCloud from '../../components/synapsis/TagCloud.astro';
+import PostRow from '../../components/archives/PostRow.astro';
 import { formatArchivePost, getArchiveEntries } from '../../lib/archive_data';
-import { getAllTags, slugifyTag } from '../../lib/tags';
+import { getAllTags } from '../../lib/tags';
 import { buildGraph } from '../../lib/relations';
 import { info } from '../../lib/info';
 
@@ -63,29 +64,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
           </header>
           <ul class="divide-y divide-border/30 border-t border-border/30">
             {posts.map((post) => (
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
-                <time datetime={post.date} class="font-mono text-xs tabular-nums text-muted-foreground/60">
-                  {post.date}
-                </time>
-                <a
-                  href={`/archives/${post.slug}`}
-                  class="text-sm font-medium text-foreground transition-colors hover:text-accent"
-                >
-                  {post.title}
-                </a>
-                {post.tags.length > 0 && (
-                  <span class="flex flex-wrap gap-1.5">
-                    {post.tags.map((tag) => (
-                      <a
-                        href={`/tags/${slugifyTag(tag)}`}
-                        class="font-mono text-[0.6875rem] text-muted-foreground/60 transition-colors hover:text-accent"
-                      >
-                        #{tag}
-                      </a>
-                    ))}
-                  </span>
-                )}
-              </li>
+              <PostRow post={post} compact heading="h3" />
             ))}
           </ul>
           {posts.length === 0 && <p class="text-sm text-muted-foreground">Nothing published yet.</p>}

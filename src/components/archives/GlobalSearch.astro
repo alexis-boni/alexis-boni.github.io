@@ -1,0 +1,300 @@
+---
+// Global search is plain HTML plus a small script, so pages without React do not pay for it.
+---
+<button
+  type="button"
+  data-search-open
+  aria-label="Search articles"
+  class="shrink-0 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+>[ search ]</button>
+
+<div
+  data-search-overlay
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search articles"
+  style="display:none"
+  class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/40 px-4 pb-10 pt-[14vh] backdrop-blur-sm dark:bg-black/60"
+>
+  <div data-search-panel class="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-border px-4">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        class="shrink-0 text-muted-foreground"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        data-search-input
+        type="text"
+        placeholder="Search articles..."
+        aria-label="Search articles"
+        class="w-full bg-transparent py-3.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
+      />
+      <kbd class="inline-flex items-center rounded-none border border-border/80 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">esc</kbd>
+    </div>
+
+    <div data-search-results class="max-h-[46vh] overflow-y-auto py-1.5"></div>
+
+    <footer class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border bg-muted/30 px-4 py-2 text-[11px] text-muted-foreground">
+      <span class="inline-flex items-center gap-1.5">
+        <kbd class="inline-flex items-center rounded-none border border-border/80 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">↑</kbd>
+        <kbd class="inline-flex items-center rounded-none border border-border/80 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">↓</kbd>
+        Navigate
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <kbd class="inline-flex items-center rounded-none border border-border/80 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">↵</kbd>
+        Open
+      </span>
+      <span class="ml-auto inline-flex items-center gap-1.5">
+        <kbd class="inline-flex items-center rounded-none border border-border/80 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">esc</kbd>
+        Close
+      </span>
+    </footer>
+  </div>
+</div>
+
+<script>
+  import { searchPosts, type Post } from '../../lib/search'
+  import { formatDisplayDate } from '../../lib/format'
+
+  const openButton = document.querySelector<HTMLButtonElement>('[data-search-open]')
+  const overlay = document.querySelector<HTMLDivElement>('[data-search-overlay]')
+  const panel = document.querySelector<HTMLDivElement>('[data-search-panel]')
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]')
+  const resultsEl = document.querySelector<HTMLDivElement>('[data-search-results]')
+
+  if (openButton && overlay && panel && input && resultsEl) {
+    const inputEl = input
+    const resultsElNode = resultsEl
+    let posts: Post[] | null = null
+    let loading: Promise<void> | null = null
+    let failed = false
+    let open = false
+    let active = 0
+    let results: Post[] = []
+    let lastFocus: HTMLElement | null = null
+    let previousOverflow = ''
+
+    const message = (text: string) => {
+      const div = document.createElement('div')
+      div.className = 'px-4 py-12 text-center text-sm text-muted-foreground'
+      div.setAttribute('aria-live', 'polite')
+      div.textContent = text
+      return div
+    }
+
+    const loadIndex = () => {
+      if (loading) return loading
+      loading = fetch('/search-index.json')
+        .then((response) => {
+          if (!response.ok) throw new Error(`Search index returned ${response.status}`)
+          return response.json() as Promise<Post[]>
+        })
+        .then((data) => {
+          posts = Array.isArray(data) ? data : []
+        })
+        .catch(() => {
+          failed = true
+        })
+        .finally(() => {
+          if (open) render()
+        })
+      return loading
+    }
+
+    const paintActive = () => {
+      const rows = Array.from(resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result]'))
+      rows.forEach((row, index) => {
+        const selected = index === active
+        row.className = `mx-1.5 block rounded-lg px-3 py-2.5 transition-colors ${selected ? 'bg-muted' : 'hover:bg-muted/60'}`
+        row.dataset.active = selected ? 'true' : 'false'
+        const title = row.querySelector<HTMLElement>('[data-title]')
+        if (title) {
+          title.className = `truncate text-sm font-semibold transition-colors ${selected ? 'text-accent' : 'text-foreground'}`
+        }
+      })
+      rows[active]?.scrollIntoView({ block: 'nearest' })
+    }
+
+    const buildRow = (post: Post, index: number) => {
+      const row = document.createElement('a')
+      row.href = `/archives/${post.slug}`
+      row.dataset.result = 'true'
+      row.dataset.index = String(index)
+
+      const top = document.createElement('div')
+      top.className = 'flex items-start justify-between gap-4'
+
+      const left = document.createElement('div')
+      left.className = 'min-w-0'
+
+      const title = document.createElement('h4')
+      title.dataset.title = 'true'
+      title.className = 'truncate text-sm font-semibold transition-colors text-foreground'
+      title.textContent = post.title
+
+      const excerpt = document.createElement('p')
+      excerpt.className = 'mt-0.5 line-clamp-1 text-xs text-muted-foreground'
+      excerpt.textContent = post.excerpt
+
+      left.append(title, excerpt)
+
+      const time = document.createElement('time')
+      time.className = 'shrink-0 whitespace-nowrap pt-0.5 text-xs text-muted-foreground/70'
+      time.dateTime = post.date
+      time.textContent = formatDisplayDate(post.date)
+
+      top.append(left, time)
+      row.append(top)
+
+      if ((post.tags?.length ?? 0) > 0 || typeof post.readMinutes === 'number') {
+        const meta = document.createElement('div')
+        meta.className = 'mt-1.5 flex flex-wrap items-center gap-1.5'
+        for (const tag of (post.tags ?? []).slice(0, 3)) {
+          const chip = document.createElement('span')
+          chip.className = 'inline-flex items-center gap-1 rounded-md border border-border/60 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground'
+          chip.textContent = `#${tag}`
+          meta.append(chip)
+        }
+        if (typeof post.readMinutes === 'number') {
+          const read = document.createElement('span')
+          read.className = 'text-[11px] text-muted-foreground/60'
+          read.textContent = `${post.readMinutes} min read`
+          meta.append(read)
+        }
+        row.append(meta)
+      }
+
+      row.addEventListener('mouseenter', () => {
+        active = index
+        paintActive()
+      })
+
+      return row
+    }
+
+    function render() {
+      resultsElNode.replaceChildren()
+      if (failed) {
+        resultsElNode.append(message('Search is unavailable.'))
+        return
+      }
+      if (!posts) {
+        resultsElNode.append(message('Loading…'))
+        return
+      }
+
+      results = searchPosts(posts, inputEl.value)
+      if (results.length === 0) {
+        const query = inputEl.value.trim()
+        resultsElNode.append(message(query ? `No matching articles found for "${query}".` : 'No matching articles found.'))
+        return
+      }
+
+      active = Math.min(Math.max(active, 0), results.length - 1)
+      results.forEach((post, index) => resultsElNode.append(buildRow(post, index)))
+      paintActive()
+    }
+
+    const openSearch = () => {
+      if (open) return
+      open = true
+      lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      previousOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      overlay.style.display = 'flex'
+      input.value = ''
+      active = 0
+      results = []
+
+      if (posts) {
+        render()
+      } else {
+        resultsEl.replaceChildren(message('Loading…'))
+        void loadIndex()
+      }
+      requestAnimationFrame(() => input.focus())
+    }
+
+    const closeSearch = () => {
+      if (!open) return
+      open = false
+      overlay.style.display = 'none'
+      document.body.style.overflow = previousOverflow
+      lastFocus?.focus()
+    }
+
+    const focusables = () =>
+      Array.from(
+        panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.getClientRects().length > 0)
+
+    openButton.addEventListener('click', openSearch)
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) closeSearch()
+    })
+    input.addEventListener('input', () => {
+      active = 0
+      render()
+    })
+
+    window.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        if (open) closeSearch()
+        else openSearch()
+        return
+      }
+      if (!open) return
+
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeSearch()
+        return
+      }
+
+      if (event.key === 'Tab') {
+        const items = focusables()
+        if (items.length === 0) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        if (!panel.contains(document.activeElement)) {
+          event.preventDefault()
+          first.focus()
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
+        return
+      }
+
+      if (results.length === 0) return
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        active = (active + step + results.length) % results.length
+        paintActive()
+      } else if (event.key === 'Enter') {
+        const post = results[active]
+        if (post) {
+          event.preventDefault()
+          window.location.assign(`/archives/${post.slug}`)
+        }
+      }
+    })
+  }
+</script>

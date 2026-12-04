@@ -38,13 +38,15 @@ const fontSize = (count: number) => `${(0.95 + 0.75 * Math.sqrt(count / maxCount
   </ul>
 
   {tags.length === 0 && <p class="text-sm text-muted-foreground">No tags yet.</p>}
-  <p id="tag-cloud-empty" class="hidden text-sm text-muted-foreground">No tags match that filter.</p>
+  <p id="tag-cloud-empty" hidden class="text-sm text-muted-foreground">No tags match that filter.</p>
+  <p id="tag-cloud-count" class="sr-only" aria-live="polite"></p>
 </div>
 
 <script>
   const input = document.getElementById('tag-filter') as HTMLInputElement | null;
   const list = document.getElementById('tag-cloud');
   const empty = document.getElementById('tag-cloud-empty');
+  const count = document.getElementById('tag-cloud-count');
 
   if (input && list) {
     input.addEventListener('input', () => {
@@ -58,6 +60,7 @@ const fontSize = (count: number) => `${(0.95 + 0.75 * Math.sqrt(count / maxCount
       }
 
       if (empty) empty.hidden = shown > 0;
+      if (count) count.textContent = query ? `${shown} ${shown === 1 ? 'tag' : 'tags'} shown` : '';
     });
   }
 </script>

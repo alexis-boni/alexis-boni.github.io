@@ -1,16 +1,15 @@
 ---
 import "../styles/global.css";
-import "katex/dist/katex.min.css";
 import Navigation from '../components/Navigation.astro';
 import { info } from '../lib/info.ts';
 
-interface BaseProps { title?: string; description?: string; ogImage?: string }
-const { title = info.site.title, description = info.site.description, ogImage } = Astro.props as BaseProps;
+interface BaseProps { title?: string; description?: string; ogImage?: string; type?: 'website' | 'article' }
+const { title = info.site.title, description = info.site.description, ogImage, type = 'website' } = Astro.props as BaseProps;
 const siteName = info.site.name;
-const canonical = info.site.url;
-const siteUrl = info.site.url;
+const siteUrl = info.site.url.replace(/\/+$/, '');
+const canonical = new URL(Astro.url.pathname, `${siteUrl}/`).href;
 const siteLocale = info.site.locale ?? 'en_US';
-const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
+const ogImageUrl = new URL(ogImage || info.site.ogImage || '/og.png', `${siteUrl}/`).href;
 ---
 <html lang="en">
 <head>
@@ -19,6 +18,7 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
     <meta name="description" content={description}/>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <link rel="mask-icon" href="/favicon.svg" color="#222222"/>
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={`${siteUrl}/rss.xml`}/>
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131316"/>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfd"/>
     <meta name="msapplication-TileColor" content="#131316"/>
@@ -29,27 +29,28 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
           rel="stylesheet"/>
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem('theme');
+        let stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch {}
         const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.classList.toggle('dark', dark);
       })();
     </script>
 
-    <meta property="og:type" content="website"/>
+    <meta property="og:type" content={type}/>
     <meta property="og:site_name" content={siteName}/>
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
     <meta property="og:locale" content={siteLocale}/>
     {canonical &&
             <meta property="og:url" content={canonical}/>}
-    {resolvedOgImage &&
-            <meta property="og:image" content={resolvedOgImage}/>}
+    <meta property="og:image" content={ogImageUrl}/>
 
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content={title}/>
     <meta name="twitter:description" content={description}/>
-    {resolvedOgImage &&
-            <meta name="twitter:image" content={resolvedOgImage}/>}
+    <meta name="twitter:image" content={ogImageUrl}/>
 
     {canonical &&
             <link rel="canonical" href={canonical}/>}
@@ -66,7 +67,7 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
           "target": `${siteUrl}/archives?q={search_term_string}`,
           "query-input": "required name=search_term_string"
         }
-      })} />
+      }).replace(/</g, '\\u003c')} />
     )}
 </head>
 <body class="font-sans antialiased bg-background text-foreground flex flex-col min-h-screen">
@@ -74,5 +75,16 @@ const resolvedOgImage = ogImage ?? (info.site.ogImage || undefined);
 <main class="flex-grow flex flex-col">
 <slot/>
 </main>
+<footer class="container mx-auto px-6 pb-8">
+  <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/60 pt-4 font-mono text-xs text-muted-foreground">
+    <span class="inline-flex items-center gap-2">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>[eof]</span>
+      <a href="/rss.xml" class="transition-colors hover:text-accent">[rss]</a>
+      <a href="/sitemap.xml" class="transition-colors hover:text-accent">[sitemap]</a>
+    </span>
+    <span>© {new Date().getFullYear()} {siteName}</span>
+  </div>
+</footer>
 </body>
 </html>

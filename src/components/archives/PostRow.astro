@@ -1,0 +1,48 @@
+---
+import type { Post } from '../../lib/search'
+import { slugifyTag } from '../../lib/tags'
+import { formatDisplayDate } from '../../lib/format'
+
+interface Props {
+  post: Post
+  compact?: boolean
+  heading?: 'h2' | 'h3'
+}
+
+const { post, compact = false, heading = 'h2' } = Astro.props
+const titleClass = `font-medium text-foreground transition-colors group-hover:text-accent ${compact ? 'text-sm' : 'text-base'}`
+---
+<li class="group py-3">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <time datetime={post.date} class="font-mono text-xs tabular-nums text-muted-foreground/60">
+      {formatDisplayDate(post.date)}
+    </time>
+    {heading === 'h3' ? (
+      <h3 class={titleClass}><a href={`/archives/${post.slug}`}>{post.title}</a></h3>
+    ) : (
+      <h2 class={titleClass}><a href={`/archives/${post.slug}`}>{post.title}</a></h2>
+    )}
+    {!compact && typeof post.readMinutes === 'number' && (
+      <span class="font-mono text-[0.6875rem] text-muted-foreground/60">
+        {post.readMinutes} min read
+      </span>
+    )}
+    {post.tags && post.tags.length > 0 && (
+      <span class="flex flex-wrap gap-1.5">
+        {post.tags.map((tag) => (
+          <a
+            href={`/tags/${slugifyTag(tag)}`}
+            class="font-mono text-[0.6875rem] text-muted-foreground/60 transition-colors hover:text-accent"
+          >
+            #{tag}
+          </a>
+        ))}
+      </span>
+    )}
+  </div>
+  {!compact && (
+    <p class="mt-1 text-sm leading-relaxed text-muted-foreground text-pretty">
+      {post.excerpt}
+    </p>
+  )}
+</li>

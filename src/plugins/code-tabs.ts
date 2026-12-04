@@ -108,6 +108,7 @@ export function rehypeCodeTabs(): (tree: HastRoot) => void {
             groups.push({parent, index, j, group, labelsRaw, frames})
         })
 
+        let widget = 0
         for (const {parent, index, j, group, labelsRaw, frames} of groups.reverse()) {
             let labels: string[] = []
             try {
@@ -118,7 +119,7 @@ export function rehypeCodeTabs(): (tree: HastRoot) => void {
             if (!Array.isArray(labels)) labels = []
             while (labels.length < frames.length) labels.push(`Tab ${labels.length + 1}`)
 
-            const name = `ec-tabs-${group.replace(/\s+/g, '-')}`
+            const name = `ec-tabs-${group.replace(/\s+/g, '-')}-${widget++}`
 
             const radios = frames.map((_frame, idx) => ({
                 type: 'element',

@@ -28,7 +28,7 @@
   --chart-3: oklch(39.8% .07 227.392);          /* chart palette 3 */
   --chart-4: oklch(82.8% .189 84.429);          /* chart palette 4 */
   --chart-5: oklch(76.9% .188 70.08);           /* chart palette 5 */
-  --radius: 0.625rem;                           /* corner rounding */
+  --radius: 0;                                  /* corner rounding */
   --code-bg: oklch(96% .003 286);               /* inline code bg */
   --code-panel-bg: oklch(17.2% .004 286);       /* code block panel bg */
   --code-panel-header: oklch(22.5% .006 286);   /* code block header bg */
@@ -115,10 +115,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -138,7 +138,7 @@
   display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 0;
   background-color: var(--success);
   flex-shrink: 0;
 }
@@ -146,7 +146,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 9999px;
+  border-radius: 0;
   background-color: var(--success);
   animation: status-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
@@ -302,6 +302,55 @@
   outline-offset: -4px;
 }
 
+/* The radio hack needs one rule per tab; this covers up to 20. */
+.ec-tabs .ec-tabs__radio:nth-of-type(13):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(13),
+.ec-tabs .ec-tabs__radio:nth-of-type(14):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(14),
+.ec-tabs .ec-tabs__radio:nth-of-type(15):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(15),
+.ec-tabs .ec-tabs__radio:nth-of-type(16):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(16),
+.ec-tabs .ec-tabs__radio:nth-of-type(17):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(17),
+.ec-tabs .ec-tabs__radio:nth-of-type(18):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(18),
+.ec-tabs .ec-tabs__radio:nth-of-type(19):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(19),
+.ec-tabs .ec-tabs__radio:nth-of-type(20):checked ~ .ec-tabs__panels .ec-tabs__panel:nth-of-type(20) {
+  display: block;
+}
+
+.ec-tabs .ec-tabs__radio:nth-of-type(13):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(13),
+.ec-tabs .ec-tabs__radio:nth-of-type(14):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(14),
+.ec-tabs .ec-tabs__radio:nth-of-type(15):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(15),
+.ec-tabs .ec-tabs__radio:nth-of-type(16):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(16),
+.ec-tabs .ec-tabs__radio:nth-of-type(17):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(17),
+.ec-tabs .ec-tabs__radio:nth-of-type(18):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(18),
+.ec-tabs .ec-tabs__radio:nth-of-type(19):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(19),
+.ec-tabs .ec-tabs__radio:nth-of-type(20):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(20) {
+  color: #e1e4e8;
+  background-color: var(--code-panel-bg);
+  border: 1.5px solid transparent;
+  border-bottom-color: var(--code-panel-bg);
+}
+
+.ec-tabs .ec-tabs__radio:nth-of-type(13):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(13)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(14):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(14)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(15):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(15)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(16):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(16)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(17):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(17)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(18):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(18)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(19):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(19)::after,
+.ec-tabs .ec-tabs__radio:nth-of-type(20):checked ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(20)::after {
+  background-color: var(--accent);
+}
+
+.ec-tabs .ec-tabs__radio:nth-of-type(13):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(13),
+.ec-tabs .ec-tabs__radio:nth-of-type(14):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(14),
+.ec-tabs .ec-tabs__radio:nth-of-type(15):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(15),
+.ec-tabs .ec-tabs__radio:nth-of-type(16):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(16),
+.ec-tabs .ec-tabs__radio:nth-of-type(17):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(17),
+.ec-tabs .ec-tabs__radio:nth-of-type(18):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(18),
+.ec-tabs .ec-tabs__radio:nth-of-type(19):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(19),
+.ec-tabs .ec-tabs__radio:nth-of-type(20):focus-visible ~ .ec-tabs__bar .ec-tabs__tab:nth-of-type(20) {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
 .ec-tabs .ec-tabs__panel .expressive-code {
   margin: 0;
   border-radius: 0;
@@ -313,18 +362,6 @@
   border-radius: 0;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 
 @keyframes caret-blink {
   0%, 49% { opacity: 1; }
@@ -333,4 +370,11 @@
 
 .blink-caret {
   animation: caret-blink 1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot::after,
+  .blink-caret {
+    animation: none;
+  }
 }

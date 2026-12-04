@@ -71,6 +71,7 @@ export default function KnowledgeGraph({ graph, years }: KnowledgeGraphProps) {
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<ForceGraphMethods<GraphNode, GraphLink> | undefined>(undefined);
+  const hasFittedRef = useRef(false);
 
   // force-graph mutates the data it is given, so hand it a copy
   const data = useMemo(
@@ -164,7 +165,7 @@ export default function KnowledgeGraph({ graph, years }: KnowledgeGraphProps) {
 
   const drawLabel = useCallback(
     (node: NodeObject<GraphNode>, ctx: CanvasRenderingContext2D, scale: number) => {
-      if (data.nodes.length > 30) return;
+      if (data.nodes.length > 30) return; // shortcut: labels hide above 30 nodes; use zoom-based labels if the archive grows.
       if (typeof node.x !== 'number' || typeof node.y !== 'number') return;
 
       const radius = Math.sqrt(nodeValue(node)) * 4;
@@ -265,7 +266,11 @@ export default function KnowledgeGraph({ graph, years }: KnowledgeGraphProps) {
             d3VelocityDecay={0.3}
             warmupTicks={40}
             cooldownTicks={120}
-            onEngineStop={() => graphRef.current?.zoomToFit(400, 40)}
+            onEngineStop={() => {
+              if (hasFittedRef.current) return;
+              hasFittedRef.current = true;
+              graphRef.current?.zoomToFit(400, 40);
+            }}
           />
         )}
 
@@ -331,7 +336,7 @@ export default function KnowledgeGraph({ graph, years }: KnowledgeGraphProps) {
 
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-foreground" />
+          <span className="inline-block h-2.5 w-2.5 rounded-none bg-foreground" />
           size = citations + topic links
         </span>
         <span className="inline-flex items-center gap-1.5">

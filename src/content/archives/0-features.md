@@ -179,7 +179,7 @@ bun add astro
 
 ## 6. Inline code
 
-Inline code is a muted rounded pill:
+Inline code is a muted square-cornered pill:
 
 ```md
 Run `pnpm astro check` before committing.

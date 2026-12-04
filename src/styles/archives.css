@@ -91,7 +91,7 @@
   .prose :where(code):not(pre code) {
     background-color: var(--color-muted);
     border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
+    border-radius: 0;
     padding: 0.125rem 0.375rem;
     font-size: 0.8125em;
     font-weight: 500;
@@ -174,7 +174,7 @@
   .prose mark {
     background: color-mix(in oklab, #f7e06e 88%, transparent);
     padding: 0 0.2em;
-    border-radius: 0.2em;
+    border-radius: 0;
     color: inherit;
   }
 
@@ -212,7 +212,7 @@
     padding: 0.75rem 1rem;
     border: 1px solid color-mix(in oklab, var(--callout) 40%, transparent);
     border-left: 4px solid var(--callout);
-    border-radius: 0.5rem;
+    border-radius: 0;
     background-color: var(--color-card);
     font-size: 0.875rem;
     line-height: 1.625;
