@@ -12,11 +12,6 @@ export function slugifyTag(tag: string): string {
     .replace(/[^\w-]+/g, '');
 }
 
-export function formatTagLabel(tag: string): string {
-  if (!tag) return '';
-  return String(tag).trim();
-}
-
 export function getAllTags(posts: Array<{ tags?: string[] }>): TagInfo[] {
   const tagMap = new Map<string, { name: string; count: number }>();
 

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { buildGraph, extractCitations, MAX_AFFINITY_PER_NODE } from '../src/lib/relations.ts';
 import { slugifyTag } from '../src/lib/tags.ts';
+import { formatDisplayDate, formatLongDate } from '../src/lib/format.ts';
+import { searchPosts } from '../src/lib/search.ts';
+import { rehypeCodeTabs } from '../src/plugins/code-tabs.ts';
 
 const post = (slug, date, tags = []) => ({ slug, title: slug, date, excerpt: '', tags });
 
@@ -62,4 +65,45 @@ for (const node of crowded.nodes) {
 const newYear = buildGraph([post('ny', '2026-01-01')]).nodes[0];
 assert.equal(newYear.year, 2026);
 
-console.log('relations checks passed');
+// dates render in UTC, so a western build machine cannot shift them a day
+assert.equal(formatLongDate(new Date('2026-09-01T00:00:00Z')), 'September 1, 2026');
+assert.equal(formatDisplayDate('2026-09-01'), 'Sep 1, 2026');
+
+// search ranks title matches first, requires every word, and sorts an empty query by date
+const searchable = [post('a', '2026-01-01', ['react']), post('b', '2026-02-01')];
+searchable[0].title = 'React patterns';
+searchable[0].excerpt = 'A guide';
+searchable[1].title = 'Other';
+searchable[1].excerpt = 'Mentions react in passing';
+assert.equal(searchPosts(searchable, 'react')[0].slug, 'a');
+assert.equal(searchPosts(searchable, 'react patterns').length, 1);
+assert.equal(searchPosts(searchable, 'react missing').length, 0);
+assert.equal(searchPosts(searchable, '')[0].slug, 'b');
+
+// the search index includes post bodies, not just title and excerpt
+const bodyPost = post('c', '2026-03-01');
+bodyPost.body = 'A rare terminal phrase lives only in the body.';
+assert.equal(searchPosts([bodyPost], 'terminal').length, 1);
+
+// code tabs: two widgets with the same group name need separate radio groups
+const frame = () => ({ type: 'element', tagName: 'div', properties: { className: ['expressive-code'] }, children: [] });
+const marker = () => ({
+  type: 'element',
+  tagName: 'div',
+  properties: { className: ['ec-tabs'], 'data-ec-group': 'run', 'data-ec-labels': '["a","b"]' },
+  children: [],
+});
+const tabsTree = { type: 'root', children: [marker(), frame(), frame(), marker(), frame(), frame()] };
+rehypeCodeTabs()(tabsTree);
+const radioNames = [];
+const collectRadios = (node) => {
+  if (node.properties?.type === 'radio') radioNames.push(node.properties.name);
+  for (const child of node.children ?? []) collectRadios(child);
+};
+collectRadios(tabsTree);
+const radioCounts = {};
+for (const name of radioNames) radioCounts[name] = (radioCounts[name] ?? 0) + 1;
+assert.equal(Object.keys(radioCounts).length, 2, 'two widgets need distinct radio names');
+assert.deepEqual(Object.values(radioCounts), [2, 2], 'each widget keeps two radios');
+
+console.log('content checks passed');

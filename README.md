@@ -21,7 +21,7 @@
 
 ## Getting started
 
-You'll need Node.js (v18 or newer) and `pnpm`.
+You'll need Node.js (v22.18 or newer) and `pnpm`.
 
 ```bash
 # grab a copy of the repo
