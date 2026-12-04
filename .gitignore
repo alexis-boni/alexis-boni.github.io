@@ -2,6 +2,8 @@
 dist/
 # generated types
 .astro/
+# graphify knowledge graph (regenerate with: graphify update .)
+graphify-out/
 
 # dependencies
 node_modules/
