@@ -7,6 +7,8 @@ import { ChevronRight, Calendar, Clock } from '@lucide/astro';
 import { slugifyTag } from '../../lib/tags';
 import { formatArchivePost, getArchiveEntries } from '../../lib/archive_data';
 import { buildGraph } from '../../lib/relations';
+import { formatLongDate } from '../../lib/format';
+import { info } from '../../lib/info';
 import '../../styles/archives.css';
 import 'katex/dist/katex.min.css';
 
@@ -61,18 +63,11 @@ const tocItems = safeHeadings
 const tagList: string[] = Array.isArray(tags) ? tags : [];
 const displayTag = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
-const formatDate = (date: Date) => {
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-};
-
-const pageUrl = Astro.url?.href ?? undefined;
+const siteBase = info.site.url.replace(/\/+$/, '');
+const pageUrl = new URL(Astro.url.pathname, `${siteBase}/`).href;
 ---
 
-<Base title={title} description={description} ogImage={ogImage}>
+<Base title={title} description={description} ogImage={ogImage} type="article">
   <div id="main-content" class="flex-1">
     <div class="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
       <div class="mx-auto xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-14">
@@ -101,7 +96,7 @@ const pageUrl = Astro.url?.href ?? undefined;
             <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
               <span class="flex items-center gap-1.5">
                 <Calendar size={13} aria-hidden="true" />
-                <time datetime={date instanceof Date ? date.toISOString().slice(0, 10) : String(date)}>{formatDate(date)}</time>
+                <time datetime={date instanceof Date ? date.toISOString().slice(0, 10) : String(date)}>{formatLongDate(date)}</time>
               </span>
               <span class="flex items-center gap-1.5">
                 <Clock size={13} aria-hidden="true" />
@@ -195,7 +190,7 @@ const pageUrl = Astro.url?.href ?? undefined;
     "dateModified": (date as Date)?.toISOString?.() ?? undefined,
     "image": ogImage ?? undefined,
     "articleSection": tagList
-  })} />
+  }).replace(/</g, '\\u003c')} />
 )}
 
 <script is:inline>
