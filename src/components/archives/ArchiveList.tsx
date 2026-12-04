@@ -1,48 +1,28 @@
 import { useMemo, useState, useEffect } from 'react'
 import SearchBar from './SearchBar'
-import { getAllTags, slugifyTag, type TagInfo } from '../../lib/tags'
+import { getAllTags, slugifyTag } from '../../lib/tags'
 import { searchPosts, type Post } from '../../lib/search'
-
-export type { Post, TagInfo }
+import { formatDisplayDate } from '../../lib/format'
 
 export type ArchiveListProps = {
   posts?: Post[]
-  initialQuery?: string
-  tags?: TagInfo[]
 }
 
-function formatDisplayDate(dateStr?: string): string {
-  if (!dateStr) return ''
-  try {
-    const date = new Date(dateStr)
-    if (!isNaN(date.getTime())) {
-      return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    }
-  } catch {
-  }
-  return dateStr
-}
-
-function useUrlQuery(initialQuery: string = '') {
-  const [query, setQuery] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const params = new URLSearchParams(window.location.search)
-        const q = params.get('q')
-        if (q !== null) return q
-      } catch {
-      }
-    }
-    return initialQuery || ''
-  })
+function useUrlQuery() {
+  const [query, setQuery] = useState('')
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    try {
+      const q = new URLSearchParams(window.location.search).get('q')
+      if (q !== null) setQuery(q)
+    } catch {
+    }
+    setReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (!ready) return
     try {
       const params = new URLSearchParams(window.location.search)
       const currentQ = params.get('q') ?? ''
@@ -59,67 +39,55 @@ function useUrlQuery(initialQuery: string = '') {
       }
     } catch {
     }
-  }, [query])
+  }, [query, ready])
 
   return [query, setQuery] as const
 }
 
 function PostItem({ post }: { post: Post }) {
   return (
-    <article className="group">
-      <div className="flex items-start justify-between gap-6 sm:gap-8">
-        <div className="flex-1 min-w-0">
-          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors text-balance">
-            <a href={`/archives/${post.slug}`} className="hover:text-primary">
-              {post.title}
-            </a>
-          </h3>
-          <p className="mt-2 mb-3 text-sm sm:text-base text-muted-foreground leading-relaxed text-pretty">
-            {post.excerpt}
-          </p>
-          {post.tags && post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {post.tags.map((tag) => (
-                <a
-                  key={tag}
-                  href={`/tags/${slugifyTag(tag)}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-card/60 px-2 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
-                >
-                  <span className="text-accent/70">#</span>
-                  <span>{tag}</span>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="text-right shrink-0 whitespace-nowrap pt-0.5">
-          <time className="text-xs sm:text-sm text-muted-foreground block">
-            {formatDisplayDate(post.date)}
-          </time>
-          {typeof post.readMinutes === 'number' && (
-            <span className="text-xs text-muted-foreground/70 block mt-0.5">
-              {post.readMinutes} min read
-            </span>
-          )}
-        </div>
+    <li className="group py-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <time className="font-mono text-xs tabular-nums text-muted-foreground/60">
+          {formatDisplayDate(post.date)}
+        </time>
+        <h3 className="text-base font-medium text-foreground transition-colors group-hover:text-accent">
+          <a href={`/archives/${post.slug}`}>{post.title}</a>
+        </h3>
+        {typeof post.readMinutes === 'number' && (
+          <span className="font-mono text-[0.6875rem] text-muted-foreground/60">
+            {post.readMinutes} min read
+          </span>
+        )}
+        {post.tags && post.tags.length > 0 && (
+          <span className="flex flex-wrap gap-1.5">
+            {post.tags.map((tag) => (
+              <a
+                key={tag}
+                href={`/tags/${slugifyTag(tag)}`}
+                className="font-mono text-[0.6875rem] text-muted-foreground/60 transition-colors hover:text-accent"
+              >
+                #{tag}
+              </a>
+            ))}
+          </span>
+        )}
       </div>
-    </article>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground text-pretty">
+        {post.excerpt}
+      </p>
+    </li>
   )
 }
 
-export default function ArchiveList({ posts = [], initialQuery = '', tags }: ArchiveListProps) {
-  const [query, setQuery] = useUrlQuery(initialQuery)
+export default function ArchiveList({ posts = [] }: ArchiveListProps) {
+  const [query, setQuery] = useUrlQuery()
 
-  const allTags = useMemo(() => {
-    if (tags && tags.length > 0) return tags
-    return getAllTags(posts)
-  }, [posts, tags])
+  const allTags = useMemo(() => getAllTags(posts), [posts])
 
   const filteredPosts = useMemo(() => {
     return searchPosts(posts || [], query || '')
   }, [posts, query])
-
-  const safePosts = filteredPosts || []
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -129,7 +97,6 @@ export default function ArchiveList({ posts = [], initialQuery = '', tags }: Arc
             value={query || ''} 
             onChange={setQuery} 
             placeholder="Search articles..." 
-            posts={posts}
           />
         </div>
         {allTags.length > 0 && (
@@ -147,19 +114,18 @@ export default function ArchiveList({ posts = [], initialQuery = '', tags }: Arc
             ))}
           </div>
         )}
-        <div className="mt-4 border-b border-border/100" />
       </div>
 
-      {safePosts.length === 0 ? (
+      {filteredPosts.length === 0 ? (
         <div className="text-center text-muted-foreground py-12" aria-live="polite" role="status">
           No matching articles found.
         </div>
       ) : (
-        <div className="space-y-10 sm:space-y-12">
-          {safePosts.map((post) => (
+        <ul className="divide-y divide-border/30 border-t border-border/30">
+          {filteredPosts.map((post) => (
             <PostItem key={post.slug} post={post} />
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )

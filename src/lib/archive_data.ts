@@ -49,6 +49,7 @@ export function formatArchivePost(entry: ArchiveEntry): Post {
     date: dateStr,
     excerpt: entry.data.description,
     tags: entry.data.tags ?? [],
+    body,
     wordCount,
     readMinutes,
   };
@@ -74,5 +75,3 @@ export async function getArchivePosts(options: ArchiveDataOptions = {}): Promise
   const entries = await getArchiveEntries(options);
   return entries.map(formatArchivePost);
 }
-
-export const getArchiveData = getArchivePosts;

@@ -4,6 +4,7 @@ export type Post = {
   date: string
   excerpt: string
   tags: string[]
+  body?: string
   wordCount?: number
   readMinutes?: number
 }
@@ -62,6 +63,7 @@ export function getSearchableContent(post: Post): string {
   return [
     post.title ? String(post.title) : '',
     post.excerpt ? String(post.excerpt) : '',
+    post.body ? String(post.body) : '',
     slugParts,
     ...tagParts,
     ...dateParts,
@@ -163,5 +165,3 @@ export function searchPosts<T extends Post>(posts: T[], query?: string): T[] {
 
   return matched.map(m => m.post)
 }
-
-export const filterPosts = searchPosts
