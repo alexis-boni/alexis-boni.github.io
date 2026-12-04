@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import KnowledgeGraph from '../../components/synapsis/KnowledgeGraph';
+import TagCloud from '../../components/synapsis/TagCloud.astro';
+import { formatArchivePost, getArchiveEntries } from '../../lib/archive_data';
+import { getAllTags, slugifyTag } from '../../lib/tags';
+import { buildGraph } from '../../lib/relations';
+import { info } from '../../lib/info';
+
+const entries = await getArchiveEntries();
+const posts = entries.map(formatArchivePost);
+const bodies = new Map(entries.map((entry) => [entry.id, (entry as { body?: string }).body ?? '']));
+
+const graph = buildGraph(posts, bodies);
+const tags = getAllTags(posts);
+const years = [...new Set(graph.nodes.map((node) => node.year))]
+  .filter((year) => year > 0)
+  .sort((a, b) => b - a);
+
+const citations = graph.links.filter((link) => link.kind === 'citation').length;
+const affinities = graph.links.length - citations;
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+---
+
+<Base
+  title={`Synapsis - ${info.site.name}`}
+  description="A map of connections across every published note: citations, shared topics and the full archive by date."
+>
+  <section class="container mx-auto px-6 pt-16 pb-20">
+    <div class="max-w-5xl mx-auto">
+      <header class="mb-10">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Synapsis</h1>
+        <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+          {plural(graph.nodes.length, 'note')} connected · {plural(citations, 'citation')} · {plural(affinities, 'link')} by affinity.
+        </p>
+      </header>
+
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:gap-8">
+        <section id="graph" class="scroll-mt-24 lg:col-start-2 lg:row-start-1">
+          <h2 class="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">Synapse map</h2>
+          <KnowledgeGraph client:only="react" graph={graph} years={years} />
+          {graph.nodes.length === 0 && (
+            <p class="mt-3 text-sm text-muted-foreground">Nothing published yet.</p>
+          )}
+        </section>
+
+        <section id="tags" class="scroll-mt-24 lg:col-start-1 lg:row-start-1">
+          <header class="mb-6">
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Tags</h2>
+            <p class="mt-2 text-base text-muted-foreground">
+              {plural(tags.length, 'topic')} across the archive. The size shows how often a topic appears.
+            </p>
+          </header>
+          <TagCloud tags={tags} />
+        </section>
+
+        <section id="index" class="scroll-mt-24 lg:col-span-2 lg:row-start-2">
+          <header class="mb-8">
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Index</h2>
+            <p class="mt-2 text-base text-muted-foreground">
+              {plural(posts.length, 'entry')} by publication date.
+            </p>
+          </header>
+          <ul class="divide-y divide-border/30 border-t border-border/30">
+            {posts.map((post) => (
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
+                <time datetime={post.date} class="font-mono text-xs tabular-nums text-muted-foreground/60">
+                  {post.date}
+                </time>
+                <a
+                  href={`/archives/${post.slug}`}
+                  class="text-sm font-medium text-foreground transition-colors hover:text-accent"
+                >
+                  {post.title}
+                </a>
+                {post.tags.length > 0 && (
+                  <span class="flex flex-wrap gap-1.5">
+                    {post.tags.map((tag) => (
+                      <a
+                        href={`/tags/${slugifyTag(tag)}`}
+                        class="font-mono text-[0.6875rem] text-muted-foreground/60 transition-colors hover:text-accent"
+                      >
+                        #{tag}
+                      </a>
+                    ))}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {posts.length === 0 && <p class="text-sm text-muted-foreground">Nothing published yet.</p>}
+        </section>
+      </div>
+    </div>
+  </section>
+</Base>

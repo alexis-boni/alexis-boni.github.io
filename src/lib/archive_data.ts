@@ -54,7 +54,7 @@ export function formatArchivePost(entry: ArchiveEntry): Post {
   };
 }
 
-export async function getArchivePosts(options: ArchiveDataOptions = {}): Promise<Post[]> {
+export async function getArchiveEntries(options: ArchiveDataOptions = {}): Promise<ArchiveEntry[]> {
   const { includeDrafts = false } = options;
 
   const entries = await getCollection('archives', (entry) => {
@@ -67,6 +67,11 @@ export async function getArchivePosts(options: ArchiveDataOptions = {}): Promise
     return timeB - timeA;
   });
 
+  return entries;
+}
+
+export async function getArchivePosts(options: ArchiveDataOptions = {}): Promise<Post[]> {
+  const entries = await getArchiveEntries(options);
   return entries.map(formatArchivePost);
 }
 

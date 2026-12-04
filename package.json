@@ -8,7 +8,8 @@
     "build:clean": "node -e \"for (const d of ['.astro','node_modules/.astro','dist']) require('node:fs').rmSync(d,{recursive:true,force:true})\" && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "test:relations": "node scripts/check-relations.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -22,6 +23,7 @@
     "katex": "^0.18.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-force-graph-2d": "^1.29.3",
     "rehype-katex": "^7.0.1",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",

@@ -2,7 +2,7 @@
 const links = [
   { href: '/', label: 'Home' },
   { href: '/archives', label: 'Archive' },
-  { href: '/tags', label: 'Tags' },
+  { href: '/synapsis', label: 'Synapsis' },
   { href: '/resume', label: 'Resume' },
 ];
 const pathname = Astro.url.pathname;
@@ -18,7 +18,7 @@ function linkClass(href: string) {
 <nav class="sticky top-0 z-50">
   <div class="container mx-auto px-6">
     <div class="flex h-16 items-center justify-center">
-      <div class="flex items-center gap-6">
+      <div class="flex items-center gap-4 sm:gap-6">
         {links.map((l) => (
           <a href={l.href} class={linkClass(l.href)} aria-current={isActiveHref(l.href) ? 'page' : undefined}>{l.label}</a>
         ))}

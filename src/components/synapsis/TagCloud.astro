@@ -1,0 +1,63 @@
+---
+import type { TagInfo } from '../../lib/tags';
+
+interface Props {
+  tags: TagInfo[];
+}
+
+const { tags } = Astro.props;
+const maxCount = Math.max(1, ...tags.map((tag) => tag.count));
+const fontSize = (count: number) => `${(0.95 + 0.75 * Math.sqrt(count / maxCount)).toFixed(2)}rem`;
+---
+
+<div>
+  <div class="mb-6 max-w-xs">
+    <input
+      id="tag-filter"
+      type="search"
+      aria-label="Filter tags"
+      placeholder="Filter tags…"
+      autocomplete="off"
+      class="w-full rounded-md border border-border/60 bg-card/60 px-3 py-2 font-mono text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-accent/50"
+    />
+  </div>
+
+  <ul id="tag-cloud" class="flex flex-wrap items-baseline gap-x-3 gap-y-2.5">
+    {tags.map((tag) => (
+      <li data-tag={`${tag.name} ${tag.slug}`.toLowerCase()}>
+        <a
+          href={`/tags/${tag.slug}`}
+          style={`font-size:${fontSize(tag.count)}`}
+          class="inline-flex items-baseline gap-0.5 font-mono leading-none text-muted-foreground transition-colors hover:text-accent"
+        >
+          <span class="text-accent/60">#</span>{tag.name}
+          <sup class="ml-0.5 text-[0.6em] text-muted-foreground/60">{tag.count}</sup>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {tags.length === 0 && <p class="text-sm text-muted-foreground">No tags yet.</p>}
+  <p id="tag-cloud-empty" class="hidden text-sm text-muted-foreground">No tags match that filter.</p>
+</div>
+
+<script>
+  const input = document.getElementById('tag-filter') as HTMLInputElement | null;
+  const list = document.getElementById('tag-cloud');
+  const empty = document.getElementById('tag-cloud-empty');
+
+  if (input && list) {
+    input.addEventListener('input', () => {
+      const query = input.value.trim().toLowerCase();
+      let shown = 0;
+
+      for (const item of list.querySelectorAll('li')) {
+        const matches = !query || (item.getAttribute('data-tag') || '').includes(query);
+        item.hidden = !matches;
+        if (matches) shown += 1;
+      }
+
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+</script>

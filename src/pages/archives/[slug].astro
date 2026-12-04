@@ -1,23 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import { TOC } from 'astro-toc';
-import { ChevronRight, ArrowLeft, ArrowRight, Calendar, Clock } from '@lucide/astro';
+import { ChevronRight, Calendar, Clock } from '@lucide/astro';
 import { slugifyTag } from '../../lib/tags';
-import { getArchivePosts } from '../../lib/archive_data';
+import { formatArchivePost, getArchiveEntries } from '../../lib/archive_data';
+import { buildGraph } from '../../lib/relations';
 import '../../styles/archives.css';
 import 'katex/dist/katex.min.css';
 
 export const getStaticPaths = (async () => {
-  const archive = await getCollection('archives', (p) => !p.data.draft);
-  return archive.map((archive) => ({
-    params: { slug: archive.id },
-    props: { archive },
-  }));
+  const entries = await getArchiveEntries();
+  const posts = entries.map(formatArchivePost);
+  const bodies = new Map(entries.map((entry) => [entry.id, (entry as { body?: string }).body ?? '']));
+  const graph = buildGraph(posts, bodies);
+
+  const titleById = new Map(graph.nodes.map((node) => [node.id, node.title]));
+  const citedBy = new Map<string, string[]>();
+  for (const link of graph.links) {
+    if (link.kind !== 'citation') continue;
+    citedBy.set(link.target, [...(citedBy.get(link.target) ?? []), link.source]);
+  }
+  const reference = (slug: string) => ({ slug, title: titleById.get(slug) ?? slug });
+
+  return entries.map((archive) => {
+    const node = graph.nodes.find((candidate) => candidate.id === archive.id);
+    return {
+      params: { slug: archive.id },
+      props: {
+        archive,
+        cites: (node?.cites ?? []).map(reference),
+        citedBy: (citedBy.get(archive.id) ?? []).map(reference),
+      },
+    };
+  });
 }) satisfies GetStaticPaths;
 
-const { archive } = Astro.props as { archive: import('astro:content').CollectionEntry<'archives'> };
+const { archive, cites, citedBy } = Astro.props as {
+  archive: import('astro:content').CollectionEntry<'archives'>;
+  cites: { slug: string; title: string }[];
+  citedBy: { slug: string; title: string }[];
+};
 const { title, description, date, tags, ogImage } = archive.data as any;
 
 const { Content, headings } = await render(archive);
@@ -35,7 +59,6 @@ const tocItems = safeHeadings
   .filter((i) => Boolean(i.url));
 
 const tagList: string[] = Array.isArray(tags) ? tags : [];
-const primaryTag = tagList.length > 0 ? tagList[0] : undefined;
 const displayTag = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
 const formatDate = (date: Date) => {
@@ -45,16 +68,6 @@ const formatDate = (date: Date) => {
     day: 'numeric',
   });
 };
-const formatShortDate = (d: string) => {
-  const dt = new Date(d);
-  if (isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-};
-
-const posts = await getArchivePosts();
-const idx = posts.findIndex((p) => p.slug === archive.id);
-const older = idx >= 0 && idx < posts.length - 1 ? posts[idx + 1] : null;
-const newer = idx > 0 ? posts[idx - 1] : null;
 
 const pageUrl = Astro.url?.href ?? undefined;
 ---
@@ -112,6 +125,48 @@ const pageUrl = Astro.url?.href ?? undefined;
           <article id="article-content" class="prose mt-8 max-w-none">
             <Content />
           </article>
+
+          {(cites.length > 0 || citedBy.length > 0) && (
+            <section class="mt-14 border-t border-border/50 pt-8 print:hidden" aria-label="Connections">
+              <h2 class="text-lg font-semibold tracking-tight">Connections</h2>
+              <div class="mt-4 grid gap-6 sm:grid-cols-2">
+                {cites.length > 0 && (
+                  <div>
+                    <h3 class="text-xs uppercase tracking-wider text-muted-foreground/70">Cites</h3>
+                    <ul class="mt-2 space-y-1.5">
+                      {cites.map((ref) => (
+                        <li>
+                          <a
+                            href={`/archives/${ref.slug}`}
+                            class="text-sm text-muted-foreground transition-colors hover:text-accent"
+                          >
+                            {ref.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {citedBy.length > 0 && (
+                  <div>
+                    <h3 class="text-xs uppercase tracking-wider text-muted-foreground/70">Cited by</h3>
+                    <ul class="mt-2 space-y-1.5">
+                      {citedBy.map((ref) => (
+                        <li>
+                          <a
+                            href={`/archives/${ref.slug}`}
+                            class="text-sm text-muted-foreground transition-colors hover:text-accent"
+                          >
+                            {ref.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
         </div>
 
         {tocItems.length > 0 && (
