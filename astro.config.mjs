@@ -12,8 +12,21 @@ import {remarkCallouts} from './src/plugins/remark-callouts.ts'
 import {remarkCodeGroups, rehypeCodeTabs} from './src/plugins/code-tabs.ts'
 import {rehypeExternalLinks} from './src/plugins/rehype-external-links.ts'
 import {rehypeBasePath} from './src/plugins/rehype-base-path.ts'
+import {parse as parseYaml} from 'yaml'
 
-const base = '/minimalistic-portfolio'
+const base = process.env.BASE_PATH || '/'
+
+const yamlPlugin = {
+    name: 'yaml',
+    /**
+     * @param {string} source
+     * @param {string} id
+     */
+    transform(source, id) {
+        if (!id.endsWith('.yaml') && !id.endsWith('.yml')) return
+        return {code: `export default ${JSON.stringify(parseYaml(source))}`, map: null}
+    },
+}
 
 const expressiveConfig = {
     themes: ['github-dark'],
@@ -79,7 +92,7 @@ export default defineConfig({
     base,
     integrations: [react()],
     vite: {
-        plugins: [tailwindcss()],
+        plugins: [yamlPlugin, tailwindcss()],
     },
     markdown: {
         syntaxHighlight: false,

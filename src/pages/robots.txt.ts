@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro'
-import { info } from '../lib/info'
 
 export const GET: APIRoute = () => {
-  const site = info.site.url.replace(/\/+$/, '')
+  const site = new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href.replace(/\/+$/, '')
   const body = `User-agent: *
 Allow: /
 

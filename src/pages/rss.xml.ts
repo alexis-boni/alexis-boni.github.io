@@ -4,7 +4,7 @@ import { info } from '../lib/info'
 import { escapeXml } from '../lib/xml'
 
 export const GET: APIRoute = async () => {
-  const site = info.site.url.replace(/\/+$/, '')
+  const site = new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href.replace(/\/+$/, '')
   const entries = await getArchiveEntries()
 
   const items = entries

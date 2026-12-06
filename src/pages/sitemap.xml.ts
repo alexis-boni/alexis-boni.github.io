@@ -1,11 +1,10 @@
 import type { APIRoute } from 'astro'
 import { getArchivePosts } from '../lib/archive_data'
 import { getAllTags } from '../lib/tags'
-import { info } from '../lib/info'
 import { escapeXml } from '../lib/xml'
 
 export const GET: APIRoute = async () => {
-  const site = info.site.url.replace(/\/+$/, '')
+  const site = new URL(import.meta.env.BASE_URL, import.meta.env.SITE).href.replace(/\/+$/, '')
   const posts = await getArchivePosts()
 
   const routes: Array<{ loc: string; lastmod?: string }> = [
