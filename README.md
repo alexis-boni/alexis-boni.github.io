@@ -25,8 +25,8 @@ You'll need Node.js (v22.18 or newer) and `pnpm`.
 
 ```bash
 # grab a copy of the repo
-git clone https://github.com/example/example-portfolio
-cd example-portfolio
+git clone https://github.com/imwqqz/minimalistic-portfolio
+cd minimalistic-portfolio
 
 # install the dependencies
 pnpm install
