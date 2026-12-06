@@ -158,6 +158,41 @@
   }
 }
 
+.spotify-tag {
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.spotify-tag::before {
+  content: "[ ";
+}
+.spotify-tag::after {
+  content: " ]";
+}
+
+.spotify-track-tag {
+  min-width: 0;
+  max-width: 100%;
+}
+.spotify-track {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+[data-spotify-state="playing"] {
+  color: var(--accent);
+}
+[data-spotify-state="paused"] {
+  color: var(--warning);
+}
+[data-spotify-state="idle"],
+[data-spotify-state="offline"] {
+  color: var(--muted-foreground);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

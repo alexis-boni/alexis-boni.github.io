@@ -1,4 +1,4 @@
-import rawSiteInfo from "../../public/0user.json";
+import rawSiteInfo from "../../public/0user.yaml";
 
 export interface ContactLink {
     label: string;
@@ -59,12 +59,24 @@ export interface SiteMeta {
     ogImage?: string;
 }
 
+export interface HomeContent {
+    bio: string;
+    note?: string;
+}
+
+export interface SpotifyConfig {
+    enabled?: boolean;
+    endpoint?: string;
+}
+
 export interface SiteInfo {
     name: string;
     role: string;
     site: SiteMeta;
     contacts: ContactLink[];
     resume: ResumeData;
+    home: HomeContent;
+    spotify?: SpotifyConfig;
 }
 
 export const info: SiteInfo = rawSiteInfo as SiteInfo;

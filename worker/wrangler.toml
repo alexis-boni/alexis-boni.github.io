@@ -1,0 +1,11 @@
+name = "spotify-np"
+main = "spotify.js"
+compatibility_date = "2026-12-05"
+
+[[routes]]
+pattern = "spotify-np.wqqz.dev"
+custom_domain = true
+
+[vars]
+# Comma-separated origins (scheme + host, no path). Add your local dev origin to test with `pnpm dev`.
+ALLOWED_ORIGIN = "https://imwqqz.github.io,http://localhost:4321"

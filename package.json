@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test:relations": "node scripts/check-relations.mjs"
+    "test:relations": "node scripts/check-relations.mjs",
+    "test:spotify": "node --experimental-strip-types scripts/check-spotify.mjs",
+    "spotify:token": "node scripts/spotify-token.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.0",

@@ -1,0 +1,146 @@
+---
+interface Props {
+    enabled?: boolean;
+    endpoint?: string;
+    note?: string;
+    class?: string;
+}
+
+const { enabled, endpoint = '', note = '', class: className = '' } = Astro.props;
+const isEnabled = typeof enabled === 'boolean' ? enabled : endpoint.trim().length > 0;
+const notConnected = isEnabled && endpoint.trim().length === 0;
+---
+
+{isEnabled ? (
+    <div
+        class={`font-mono text-xs md:text-sm text-muted-foreground ${className}`}
+        data-spotify
+        data-endpoint={endpoint}
+    >
+        <div class="whitespace-nowrap">
+            <span class="text-accent">~ $</span> nowplaying
+            <span class="blink-caret text-accent ml-0.5" data-spotify-caret>▌</span>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="spotify-tag"><span data-spotify-state={notConnected ? 'offline' : 'idle'}>{notConnected ? 'offline' : 'idle'}</span></span>
+            <span class="spotify-tag spotify-track-tag">
+                <a
+                    data-spotify-track
+                    class="spotify-track text-foreground transition-colors hover:text-accent"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >{notConnected ? 'not connected to worker' : 'no active playback'}</a>
+            </span>
+            <span class="spotify-tag" data-spotify-bar hidden>
+                <span data-spotify-fill class="text-accent"></span><span data-spotify-empty class="text-border"></span>
+            </span>
+            <span class="spotify-tag" data-spotify-time hidden>
+                <span data-spotify-time-text class="tabular-nums"></span>
+            </span>
+        </div>
+    </div>
+) : (
+    note && (
+        <p class={`text-base md:text-lg text-foreground/85 leading-relaxed text-pretty ${className}`}>
+            {note}
+        </p>
+    )
+)}
+
+<script>
+    import { barParts, formatTime, progressAt, type SpotifyNowPlaying } from '../lib/spotify';
+
+    const root = document.querySelector<HTMLElement>('[data-spotify]');
+    if (root) {
+        const endpoint = root.dataset.endpoint ?? '';
+        const stateEl = root.querySelector<HTMLElement>('[data-spotify-state]');
+        const trackEl = root.querySelector<HTMLAnchorElement>('[data-spotify-track]');
+        const barEl = root.querySelector<HTMLElement>('[data-spotify-bar]');
+        const fillEl = root.querySelector<HTMLElement>('[data-spotify-fill]');
+        const emptyEl = root.querySelector<HTMLElement>('[data-spotify-empty]');
+        const timeEl = root.querySelector<HTMLElement>('[data-spotify-time]');
+        const timeTextEl = root.querySelector<HTMLElement>('[data-spotify-time-text]');
+        const caretEl = root.querySelector<HTMLElement>('[data-spotify-caret]');
+
+        let current: SpotifyNowPlaying | null = null;
+        let receivedAt = 0;
+        let pollId: ReturnType<typeof setInterval> | undefined;
+        let tickId: ReturnType<typeof setInterval> | undefined;
+
+        const barWidth = () => (window.matchMedia('(min-width: 640px)').matches ? 10 : 6);
+
+        const render = () => {
+            if (!current) return;
+            const active = current.state === 'playing' || current.state === 'paused';
+
+            if (stateEl) {
+                stateEl.textContent = current.state;
+                stateEl.dataset.spotifyState = current.state;
+                caretEl?.classList.remove('blink-caret');
+            }
+
+            if (trackEl) {
+                if (active) {
+                    const title = current.name ?? 'unknown';
+                    const artist = current.artists ?? '';
+                    trackEl.textContent = artist ? `${title} - ${artist}` : title;
+                    if (current.url) trackEl.href = current.url;
+                } else {
+                    trackEl.textContent = current.state === 'offline' ? 'not connected to worker' : 'no active playback';
+                    trackEl.removeAttribute('href');
+                }
+            }
+
+            if (barEl) barEl.hidden = !active;
+            if (timeEl) timeEl.hidden = !active;
+            if (!active) return;
+
+            const pos = progressAt(current.progressMs ?? 0, receivedAt, current.durationMs ?? 0, current.state === 'paused');
+            const parts = barParts(current.durationMs ? pos / current.durationMs : 0, barWidth());
+            if (fillEl) fillEl.textContent = parts.fill;
+            if (emptyEl) emptyEl.textContent = parts.empty;
+            if (timeTextEl) timeTextEl.textContent = `${formatTime(pos)}/${formatTime(current.durationMs ?? 0)}`;
+        };
+
+        const load = async () => {
+            try {
+                const res = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+                if (!res.ok) throw new Error(String(res.status));
+                current = (await res.json()) as SpotifyNowPlaying;
+                receivedAt = Date.now();
+                render();
+            } catch {
+                current = { state: 'offline' };
+                render();
+            }
+        };
+
+        const start = () => {
+            void load();
+            pollId = setInterval(() => void load(), 30_000);
+            tickId = setInterval(() => {
+                if (current?.state === 'playing') render();
+            }, 1_000);
+        };
+
+        const stop = () => {
+            if (pollId) clearInterval(pollId);
+            if (tickId) clearInterval(tickId);
+            pollId = undefined;
+            tickId = undefined;
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stop();
+            else if (!pollId) start();
+        });
+        window.addEventListener('resize', render);
+
+        if (endpoint) {
+            start();
+        } else {
+            current = { state: 'offline' };
+            render();
+        }
+    }
+</script>

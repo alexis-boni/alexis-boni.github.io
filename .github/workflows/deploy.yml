@@ -30,7 +30,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test:relations
-      - run: pnpm build
+      - run: pnpm test:spotify
+      - name: Build
+        run: pnpm build
+        env:
+          # Project pages live under /<repo>; user/org pages (<owner>.github.io) at the root.
+          BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}', github.event.repository.name) }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

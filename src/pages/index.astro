@@ -1,6 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
-import siteInfo from "../../public/0user.json";
+import SpotifyNowPlaying from "../components/SpotifyNowPlaying.astro";
+import { info as siteInfo } from "../lib/info";
+
+const spotify = siteInfo.spotify;
+const spotifyEnabled = spotify?.enabled === true;
+const spotifyEndpoint = spotifyEnabled ? (spotify?.endpoint ?? "") : "";
 ---
 
 <Base title={siteInfo.site.title}
@@ -15,9 +20,12 @@ import siteInfo from "../../public/0user.json";
             <p class="mb-4 text-base md:text-lg text-foreground/85 leading-relaxed text-pretty">
                 {siteInfo.home.bio}
             </p>
-            <p class="mb-10 text-base md:text-lg text-foreground/85 leading-relaxed text-pretty">
-                {siteInfo.home.note}
-            </p>
+            <SpotifyNowPlaying
+                enabled={spotifyEnabled}
+                endpoint={spotifyEndpoint}
+                note={siteInfo.home.note}
+                class="mb-10"
+            />
 
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                 {siteInfo.contacts.map((contact) => (

@@ -39,17 +39,16 @@ Open http://localhost:4321. Add `--host` to `pnpm dev` if you want to view it fr
 
 ## Site content
 
-### Your personal info lives in `public/0user.json`
+### Your personal info lives in `public/0user.yaml`
 
 This is the one file you'll touch the most. It holds your name and role, the home page paragraphs, site metadata like the title and description, every contact link (email, GitHub, X, Discord), and the whole resume section.
 
-```json
-{
-  "name": "John Doe",
-  "contacts": [
-    { "label": "email", "text": "john.doe@example.com", "href": "mailto:john.doe@example.com" }
-  ]
-}
+```yaml
+name: John Doe
+contacts:
+  - label: email
+    text: john.doe@example.com
+    href: "mailto:john.doe@example.com"
 ```
 
 ### Blog posts live in `src/content/archives/*.md`
@@ -79,6 +78,37 @@ Some nice extras your markdown supports:
 ```bash frame="terminal" group="run" tab="pnpm"          a terminal window, tabs if you group
 ```
 
+## Now playing (Spotify)
+
+The home page can show what you're listening to instead of the `home.note` line. It reads from a small Cloudflare Worker, so your Spotify credentials never reach the browser.
+
+1. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and add `http://127.0.0.1:8888/callback` as a redirect URI.
+2. Get a refresh token:
+   ```bash
+   export SPOTIFY_CLIENT_ID=...
+   export SPOTIFY_CLIENT_SECRET=...
+   pnpm spotify:token
+   ```
+   Open the printed URL, approve, and copy the `SPOTIFY_REFRESH_TOKEN` it prints.
+3. Deploy the Worker:
+   ```bash
+   cd worker
+   npx wrangler secret put SPOTIFY_CLIENT_ID
+   npx wrangler secret put SPOTIFY_CLIENT_SECRET
+   npx wrangler secret put SPOTIFY_REFRESH_TOKEN
+   npx wrangler deploy
+   ```
+   Set `ALLOWED_ORIGIN` in `worker/wrangler.toml` to your site's origin first. It takes a comma-separated list; add `http://localhost:4321` to test with `pnpm dev`.
+4. Point the site at it in `public/0user.yaml`:
+   ```yaml
+   spotify:
+     enabled: true
+     endpoint: https://spotify-now-playing.<you>.workers.dev
+   ```
+   With `enabled` false, the component falls back to `home.note`. With `enabled` true and no endpoint, it shows `not connected to worker`.
+
+The line refreshes every 30 seconds, ticks the bar locally every second, and shows `[ offline ] [ not connected to worker ]` when the endpoint is missing or the Worker can't be reached.
+
 ## Customizing colors
 
 The whole color scheme lives in `src/styles/global.css`, split into a light block (`:root`) and a dark block. Every color has a short comment next to it saying what it's used for, so you can just tweak the `oklch(...)` values and see the difference.
@@ -95,7 +125,9 @@ The site uses JetBrains Mono for everything. That's loaded in `src/layouts/Base.
 ```
 example-portfolio/
 ├── public/
-│   └── 0user.json          # your site info, contacts, resume
+│   └── 0user.yaml          # your site info, contacts, resume
+├── worker/
+│   └── spotify.js          # Cloudflare Worker proxy for now-playing
 ├── src/
 │   ├── content/archives/   # your blog posts
 │   ├── pages/              # home, archives, tags, resume, 404
