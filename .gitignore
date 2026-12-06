@@ -25,3 +25,21 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 .junie/
+.opencode/
+
+# ai tooling
+AGENTS.md
+CLAUDE.md
+.cursor/
+.cursorrules
+.windsurf/
+.claude/
+.codex/
+.gemini/
+.aider*
+.continue/
+.qodo/
+.roo/
+.kiro/
+.specstory/
+.github/copilot-instructions.md
