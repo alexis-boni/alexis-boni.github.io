@@ -1,101 +1,127 @@
-name: John Doe
+name: Alexis
 role: Software Engineer
 home:
-  bio: Generalist software engineer focused on building reliable, maintainable systems — equally comfortable across the frontend, backend, and infrastructure layers.
-  note: Thanks for visiting! This is a demo site with placeholder content.
-spotify:
-  enabled: true
-  endpoint: https://spotify-np.wqqz.dev/
+  bio: Software engineer focused on graphics programming and in microcontroller programming.
+  note: Thanks for visiting!
+# spotify:
+#   enabled: true
+#   endpoint: https://spotify-np.wqqz.dev/
 site:
-  name: example.com
-  url: https://imwqqz.github.io
-  title: John Doe - Software Engineer
-  description: Software engineer specializing in web applications, APIs, and cloud infrastructure
+  name: alexis-boni.github.io
+  url: https://alexis-boni.github.io
+  title: Alexis - Software Engineer
+  description: Software engineer specializing in software and graphics programming, with skills in microcontroller programming.
   locale: en_US
   ogImage: ""
 contacts:
-  - label: email
-    text: john.doe@example.com
-    href: "mailto:john.doe@example.com"
+  # - label: email
+  #   text: john.doe@example.com
+  #   href: "mailto:john.doe@example.com"
   - label: github
-    text: "@johndoe"
-    href: https://github.com/johndoe
+    text: "@alexis-boni"
+    href: https://github.com/alexis-boni
     target: _blank
     rel: noopener noreferrer
-  - label: twitter
-    text: "@johndoe"
-    href: https://x.com/johndoe
-    target: _blank
-    rel: noopener noreferrer
-  - label: discord
-    text: "@johndoe"
-    href: https://discord.com/users/000000000000000000
-    target: _blank
-    rel: noopener noreferrer
+  # - label: twitter
+  #   text: "@johndoe"
+  #   href: https://x.com/johndoe
+  #   target: _blank
+  #   rel: noopener noreferrer
+  # - label: discord
+  #   text: "@johndoe"
+  #   href: https://discord.com/users/000000000000000000
+  #   target: _blank
+  #   rel: noopener noreferrer
+
 resume:
-  name: John Doe
+  name: Alexis
   role: Software Engineer
-  bio: Software engineer with a broad background across web applications, APIs, databases, and cloud infrastructure. Focused on clean architecture, automation, and shipping reliable software.
+  bio: Software engineer with a background across software development, GPU programming, microcontrollers and electronics.
   downloads:
     cv:
       label: download cv
       text: cv.pdf
       href: /cv.pdf
-      filename: john-doe-cv.pdf
-    pgp:
-      label: download pgp
-      text: publickey.asc
-      href: /pgp/publickey.asc
-      filename: publickey.asc
-  pgpFingerprint: AAAA AAAA AAAA AAAA AAAA AAAA AAAA
+      filename: alexis-cv.pdf
+    # pgp:
+    #   label: download pgp
+    #   text: publickey.asc
+    #   href: /pgp/publickey.asc
+    #   filename: publickey.asc
+    md5:
+      label: download md5
+      text: checksum.md5
+      href: /md5/checksum.md5
+      filename: checksum.md5
+  # pgpFingerprint: AAAA AAAA AAAA AAAA
+  md5Fingerprint: 9317117b444ad9ab3a7e3bf9822dfe0d
   experience:
-    - role: Senior Software Engineer
-      company: Example Company
-      period: 2023 — Present
-      description:
-        - Led feature development for a large-scale web application, improving reliability and performance.
-        - Designed and maintained internal tooling, CI pipelines, and automated testing strategies.
-        - Mentored junior engineers and drove code review and architecture discussions.
     - role: Software Engineer
-      company: Example Company
-      period: 2021 — 2023
+      company: CNRS
+      period: 2022 - 2025
       description:
-        - Built and shipped REST and GraphQL APIs backed by relational and NoSQL databases.
-        - Deployed and operated services on cloud infrastructure with monitoring and alerting.
-        - Collaborated across teams to plan and deliver multi-quarter product initiatives.
+        - Development of a 3D viewer including image based rendering approaches
+        - Development of an interactive view dependant texturing method
+        - Development of camera selection algorithms
+        - Implementation of a two stages memory managment for data images
+    - role: Master's 2 intern
+      company: XLIM lab, France
+      period: 2022
+      description:
+        - Development of pointcloud rendering methods
+    - role: Master's 1 intern
+      company: Bitmovin, Austria
+      period: 2021
+      description:
+        - Analysis of video frame interpolation algorithms
+    - role: Bachelor's last year intern
+      company: XLIM lab, France
+      period: 2020
+      description:
+        - Study and development of 3D rendering approaches
+    - role: IUT intern
+      company: Bitmovin, Austria
+      period: 2018
+      description:
+        - Encoding, preparation and analysis of videos for live streaming applications
   skills:
     - category: Languages
       items:
-        - TypeScript
-        - JavaScript
+        - C
+        - C++
+        - GLSL
         - Python
-        - Go
-        - SQL
-        - Bash
+        - Java
     - category: Frameworks & Libraries
       items:
-        - React
-        - Node.js
-        - Express
-        - Astro
-        - Prisma
-        - Tailwind CSS
+        - OpenGL
+        - Espressif
+        - Arduino
     - category: Infrastructure
       items:
         - Docker
-        - Kubernetes
-        - AWS
-        - GCP
-        - Terraform
         - CI/CD
-    - category: Practices
+    - category: Softwares
       items:
-        - Testing
-        - Code Review
-        - Agile
-        - Observability
-        - Security Awareness
+        - Metashape
+        - COLMAP
+        - FreeCAD
+        - OrcaSlicer
+        - Blender
+    # - category: Practices
+    #   items:
+    #     - Testing
+    #     - Code Review
+    #     - Agile
+    #     - Observability
+    #     - Security Awareness
   education:
-    - degree: B.S. in Computer Science
-      institution: Example University
-      period: 2017 — 2021
+    - degree: Master's Degree in Computer Science
+      institution: University of Poitiers
+      period: 2020 - 2022
+    - degree: Bachelor's Degree in Computer Science
+      institution: University of Poitiers
+      period: 2018 - 2020
+    - degree: 2-year Technical Degree in Electrical Engineering and Industrial Computing
+      institution: University of Poitiers
+      period: 2016 - 2018

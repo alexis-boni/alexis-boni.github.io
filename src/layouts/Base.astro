@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from 'astro:transitions';
 import Navigation from '../components/Navigation.astro';
 import { info } from '../lib/info.ts';
 import { absoluteUrl, pageUrl, withBase } from '../lib/paths.ts';
@@ -19,7 +20,7 @@ const ogImageUrl = absoluteUrl(ogImage || info.site.ogImage || '/og.png');
     <meta name="description" content={description}/>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')}/>
     <link rel="mask-icon" href={withBase('/favicon.svg')} color="#222222"/>
-    <link rel="alternate" type="application/rss+xml" title={siteName} href={absoluteUrl('/rss.xml')}/>
+    <!--<link rel="alternate" type="application/rss+xml" title={siteName} href={absoluteUrl('/rss.xml')}/>-->
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131316"/>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfd"/>
     <meta name="msapplication-TileColor" content="#131316"/>
@@ -30,15 +31,41 @@ const ogImageUrl = absoluteUrl(ogImage || info.site.ogImage || '/og.png');
           rel="stylesheet"/>
     <script is:inline>
       (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('theme');
-        } catch {}
-        const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', dark);
+        applyTheme = () => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem('theme');
+          } catch {}
+          const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        };
+        applyTheme();
+        // avoid a light/dark flash.
+        if (!window.__themeSwapListener) {
+          
+          window.__themeSwapListener = true;
+          document.addEventListener('astro:after-swap', applyTheme);
+        }
       })();
     </script>
-
+ 
+    <ClientRouter />
+ 
+    <style is:global>
+      /* Page transition timing and easing */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 300ms;
+        animation-timing-function: ease-in-out;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation: none;
+        }
+      }
+    </style>
+ 
     <meta property="og:type" content={type}/>
     <meta property="og:site_name" content={siteName}/>
     <meta property="og:title" content={title}/>
@@ -47,7 +74,7 @@ const ogImageUrl = absoluteUrl(ogImage || info.site.ogImage || '/og.png');
     {canonical &&
             <meta property="og:url" content={canonical}/>}
     <meta property="og:image" content={ogImageUrl}/>
-
+ 
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content={title}/>
     <meta name="twitter:description" content={description}/>
@@ -81,7 +108,7 @@ const ogImageUrl = absoluteUrl(ogImage || info.site.ogImage || '/og.png');
     <span class="inline-flex items-center gap-2">
       <span class="status-dot" aria-hidden="true"></span>
       <span>[eof]</span>
-      <a href={withBase('/rss.xml')} class="transition-colors hover:text-accent">[rss]</a>
+      <!--<a href={withBase('/rss.xml')} class="transition-colors hover:text-accent">[rss]</a>-->
       <a href={withBase('/sitemap.xml')} class="transition-colors hover:text-accent">[sitemap]</a>
     </span>
     <span>© {new Date().getFullYear()} {siteName}</span>
@@ -89,3 +116,4 @@ const ogImageUrl = absoluteUrl(ogImage || info.site.ogImage || '/og.png');
 </footer>
 </body>
 </html>
+ 

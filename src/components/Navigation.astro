@@ -43,21 +43,47 @@ function linkClass(href: string) {
 </nav>
 <script is:inline>
   (() => {
-    const button = document.querySelector('[data-theme-toggle]');
-    const label = document.querySelector('[data-theme-label]');
-    if (!button || !label) return;
+    // Update the button text for whatever page is currently shown.
+    // The button is looked up each time, because ClientRouter replaces it on every navigation.
     const sync = () => {
+      const button = document.querySelector('[data-theme-toggle]');
+      const label = document.querySelector('[data-theme-label]');
+      if (!button || !label) return;
       const dark = document.documentElement.classList.contains('dark');
       label.textContent = dark ? 'dark' : 'light';
       button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
     };
     sync();
-    button.addEventListener('click', () => {
-      const dark = document.documentElement.classList.toggle('dark');
-      try {
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
-      } catch {}
-      sync();
+ 
+    // Set up the listeners only once, even if this script runs again after a navigation.
+    if (window.__themeToggleReady) return;
+    window.__themeToggleReady = true;
+ 
+    // One click listener on the whole document: it works for whichever
+    // theme button is on the page right now, old or new.
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (!event.target.closest('[data-theme-toggle]')) return;
+ 
+      const toggle = () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
+        } catch {}
+        sync();
+      };
+ 
+      // Smooth crossfade between light and dark where the browser supports it
+      // (uses the same 300ms ease-in-out set in Base.astro).
+      if (document.startViewTransition) {
+        document.startViewTransition(toggle);
+      } else {
+        toggle();
+      }
     });
+ 
+    // Refresh the label after every page change.
+    document.addEventListener('astro:page-load', sync);
   })();
 </script>
+ 

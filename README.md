@@ -1,4 +1,6 @@
-# example-portfolio
+# My portfolio
+
+V1.0.0
 
 > Highly customizable and performant portfolio template built with Astro, React, and Tailwind CSS.
 
