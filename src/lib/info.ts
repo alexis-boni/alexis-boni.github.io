@@ -42,8 +42,10 @@ export interface ResumeData {
     downloads: {
         cv: DownloadItem;
         pgp: DownloadItem;
+        md5: DownloadItem;
     };
     pgpFingerprint?: string;
+    md5Fingerprint?: string;
     experience: ExperienceItem[];
     skills: SkillCategory[];
     education?: EducationItem[];
