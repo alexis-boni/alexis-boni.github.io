@@ -6,7 +6,7 @@ tags:
   - markdown
   - formatting
   - examples
-draft: false
+draft: true
 ---
 
 This document shows every markdown feature available on the site.
