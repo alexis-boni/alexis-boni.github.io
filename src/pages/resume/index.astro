@@ -28,12 +28,19 @@ import { withBase } from "../../lib/paths";
                             >{resume.downloads.cv.text}</a>]
                         </div>
                         <div>
+                            [md5: <a
+                                href={withBase(resume.downloads.md5.href)}
+                                download={resume.downloads.md5.filename ?? "publickey.asc"}
+                                class="text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors font-medium"
+                            >{resume.downloads.md5.text}</a>]
+                        </div>
+                        <!--<div>
                             [pgp: <a
                                 href={withBase(resume.downloads.pgp.href)}
                                 download={resume.downloads.pgp.filename ?? "publickey.asc"}
                                 class="text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors font-medium"
                             >{resume.downloads.pgp.text}</a>]
-                        </div>
+                        </div>-->
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
                         <a
@@ -45,7 +52,7 @@ import { withBase } from "../../lib/paths";
                             <Download size={14} /> Download CV
                             <span aria-hidden="true" class="opacity-40">]</span>
                         </a>
-                        <a
+                        <!--<a
                             href={withBase(resume.downloads.pgp.href)}
                             download={resume.downloads.pgp.filename ?? "publickey.asc"}
                             class="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-border bg-card text-foreground hover:border-accent/50 hover:text-accent transition-colors"
@@ -53,13 +60,27 @@ import { withBase } from "../../lib/paths";
                             <span aria-hidden="true" class="text-accent">&gt; [</span>
                             <KeyRound size={14} /> PGP Key
                             <span aria-hidden="true" class="opacity-40">]</span>
+                        </a>-->
+                        <a
+                            href={withBase(resume.downloads.md5.href)}
+                            download={resume.downloads.md5.filename ?? "publickey.asc"}
+                            class="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-border bg-card text-foreground hover:border-accent/50 hover:text-accent transition-colors"
+                        >
+                            <span aria-hidden="true" class="text-accent">&gt; [</span>
+                            <KeyRound size={14} /> MD5 Checksum
+                            <span aria-hidden="true" class="opacity-40">]</span>
                         </a>
                     </div>
                 </div>
 
-                {resume.pgpFingerprint && (
+                <!--{resume.pgpFingerprint && (
                     <div class="mt-4 overflow-x-auto whitespace-nowrap text-xs sm:text-sm">
                         [fingerprint: <span class="text-foreground/80">{resume.pgpFingerprint}</span>]
+                    </div>
+                )}-->
+                {resume.md5Fingerprint && (
+                    <div class="mt-4 overflow-x-auto whitespace-nowrap text-xs sm:text-sm">
+                        [fingerprint: <span class="text-foreground/80">{resume.md5Fingerprint}</span>]
                     </div>
                 )}
 
