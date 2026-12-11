@@ -37,7 +37,7 @@ import { withBase } from "../../lib/paths";
                         <!--<div>
                             [pgp: <a
                                 href={withBase(resume.downloads.pgp.href)}
-                                download={resume.downloads.pgp.filename ?? "publickey.asc"}
+                                download={resume.downloads.pgp.filename ?? "checksum.md5"}
                                 class="text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors font-medium"
                             >{resume.downloads.pgp.text}</a>]
                         </div>-->
@@ -63,7 +63,7 @@ import { withBase } from "../../lib/paths";
                         </a>-->
                         <a
                             href={withBase(resume.downloads.md5.href)}
-                            download={resume.downloads.md5.filename ?? "publickey.asc"}
+                            download={resume.downloads.md5.filename ?? "checksum.md5"}
                             class="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-border bg-card text-foreground hover:border-accent/50 hover:text-accent transition-colors"
                         >
                             <span aria-hidden="true" class="text-accent">&gt; [</span>
